@@ -94,12 +94,12 @@
     <?php endforeach; ?>
 <?php endif; ?>
 
+<?php
+$sla_hours = ((int)($this->config->item('delivery_sla_days') ?: 2)) * 24;
+$remind_days = (int)($this->config->item('return_reminder_days') ?: 3);
+?>
 <div class="row">
-    <?php
-    $sla_hours = ((int)($this->config->item('delivery_sla_days') ?: 2)) * 24;
-    $remind_days = (int)($this->config->item('return_reminder_days') ?: 3);
-    ?>
-    <div class="col-lg-6 col-md-12">
+    <div class="col-md-12">
         <div class="card table-card">
             <div class="card-header">
                 <h5><i class="feather icon-truck mr-2"></i>Delivery to Site</h5>
@@ -163,8 +163,10 @@
             </div>
         </div>
     </div>
+</div>
 
-    <div class="col-lg-6 col-md-12">
+<div class="row">
+    <div class="col-md-12">
         <div class="card table-card">
             <div class="card-header">
                 <h5><i class="feather icon-bell mr-2"></i>Need to Return</h5>

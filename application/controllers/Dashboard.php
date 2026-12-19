@@ -6,7 +6,8 @@ class Dashboard extends CI_Controller {
 public function __construct() {
         parent::__construct();
         $this->load->database();
-        $this->load->model('M_Requests'); 
+        $this->load->model('M_Requests');
+        $this->load->model('M_Notifications');
         
         if (!$this->session->userdata('logged_in')) {
             redirect('auth');
@@ -260,6 +261,17 @@ public function index() {
                 return;
             }
 
+            $this->M_Notifications->push_to_targets(
+                [],
+                [
+                    'title' => 'Request Declined (' . $request['request_number'] . ')',
+                    'body'  => 'Permohonan alat Anda ditolak.' . (!empty($notes) ? ' Catatan: ' . $notes : ''),
+                    'url'   => site_url('dashboard'),
+                    'tag'   => 'req-declined-' . $request['id'],
+                ],
+                ['user_id' => $request['user_id'], 'nrp' => $request['borrower_nrp']]
+            );
+
             redirect('dashboard');
             return;
         }
@@ -267,9 +279,58 @@ public function index() {
         // Simpan perubahan data header ke database jika ada
         if (!empty($data_update)) {
             $this->M_Requests->update_request_status($request_id, $data_update);
+            $this->dispatch_status_push($request, $data_update['status']);
         }
 
         redirect('dashboard');
+    }
+
+    protected function dispatch_status_push($request, $new_status) {
+        $reqNo = $request['request_number'];
+        $borrower = !empty($request['borrower_name']) ? $request['borrower_name'] : $request['borrower_nrp'];
+
+        if ($new_status === 'Waiting Approval') {
+            $this->M_Notifications->push_to_targets(
+                ['supervisor', 'spv', 'master'],
+                [
+                    'title' => 'SPV Approval Needed (' . $reqNo . ')',
+                    'body'  => $borrower . ' (' . $request['site_location'] . ') menunggu persetujuan Supervisor.',
+                    'url'   => site_url('dashboard'),
+                    'tag'   => 'req-spv-' . $request['id'],
+                ]
+            );
+        } elseif ($new_status === 'Approved') {
+            $this->M_Notifications->push_to_targets(
+                ['admin', 'master'],
+                [
+                    'title' => 'Request Approved (' . $reqNo . ')',
+                    'body'  => 'SPV menyetujui ' . $reqNo . '. Siap untuk proses pengiriman & upload resi.',
+                    'url'   => site_url('dashboard'),
+                    'tag'   => 'req-approved-' . $request['id'],
+                ]
+            );
+        } elseif ($new_status === 'Waiting Received') {
+            $this->M_Notifications->push_to_targets(
+                [],
+                [
+                    'title' => 'Tools Shipped (' . $reqNo . ')',
+                    'body'  => 'Alat untuk ' . $request['site_location'] . ' telah dikirim. Silakan konfirmasi Receive Tool saat tiba.',
+                    'url'   => site_url('dashboard'),
+                    'tag'   => 'req-shipped-' . $request['id'],
+                ],
+                ['user_id' => $request['user_id'], 'nrp' => $request['borrower_nrp']]
+            );
+        } elseif ($new_status === 'Returned') {
+            $this->M_Notifications->push_to_targets(
+                ['admin', 'master'],
+                [
+                    'title' => 'Tools Returned (' . $reqNo . ')',
+                    'body'  => $borrower . ' mengembalikan alat. Menunggu validasi Toolkeeper.',
+                    'url'   => site_url('dashboard'),
+                    'tag'   => 'req-returned-' . $request['id'],
+                ]
+            );
+        }
     }
 
     public function mark_read($id) {

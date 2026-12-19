@@ -196,9 +196,13 @@ foreach ($menuGroups as $group) {
             <div class="app-dropdown__menu" role="menu">
                 <div class="app-dropdown__head">
                     <h6 class="app-dropdown__title">Notifications</h6>
-                    <span class="app-dropdown__count"><?= $notifCount ?> New</span>
+                    <span class="app-dropdown__count" id="notifDropdownCount"><?= $notifCount ?> New</span>
                 </div>
-                <ul class="app-dropdown__list">
+                <div class="notif-perm-bar" id="notifPermBar">
+                    <span id="notifPermStatusText">Enable desktop alerts</span>
+                    <button type="button" class="notif-perm-bar__btn" id="btnEnableWebNotif">Enable</button>
+                </div>
+                <ul class="app-dropdown__list" id="notifDropdownList">
                     <?php if ($notifCount > 0): ?>
                         <?php foreach ($notifData as $n): ?>
                             <li>
@@ -244,3 +248,19 @@ foreach ($menuGroups as $group) {
 
 <div class="pcoded-main-container">
     <div class="pcoded-content">
+        <div id="appNotifConfig"
+             data-base-url="<?= html_escape(base_url()) ?>"
+             data-site-url="<?= html_escape(rtrim(site_url(), '/') . '/') ?>"
+             data-user-id="<?= (int) $this->session->userdata('user_id') ?>"
+             data-role="<?= html_escape($role) ?>"
+             hidden></div>
+        <div class="notif-banner" id="notifPermBanner" hidden role="region" aria-label="Browser notification permission">
+            <div class="notif-banner__content">
+                <svg class="notif-banner__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span><strong>Aktifkan Notifikasi Web</strong> agar permintaan approval &amp; status alat muncul otomatis di perangkat Anda meskipun tab di background.</span>
+            </div>
+            <div class="notif-banner__actions">
+                <button type="button" class="notif-banner__enable" id="btnBannerEnableNotif">Izinkan Notifikasi</button>
+                <button type="button" class="notif-banner__dismiss" id="btnBannerDismissNotif">Nanti</button>
+            </div>
+        </div>

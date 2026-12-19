@@ -39,6 +39,11 @@ class Auth extends CI_Controller {
     }
 
     public function logout() {
+        $user_id = $this->session->userdata('user_id');
+        if ($user_id) {
+            $this->load->model('M_Notifications');
+            $this->M_Notifications->deactivate_subscription($user_id);
+        }
         $this->session->sess_destroy();
         redirect('auth');
     }
