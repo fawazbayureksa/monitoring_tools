@@ -4,11 +4,15 @@ $rawName = (string) $this->session->userdata('name');
 $name    = $rawName !== '' ? $rawName : 'User';
 $initial = strtoupper(substr(trim($name), 0, 1));
 $segment = strtolower((string) $this->uri->segment(1));
+if ($segment === '') {
+    $segment = 'dashboard';
+}
 $logo    = base_url('assets/dist/img/logo-ewako1.png');
 
 $roleLabels = [
     'master'     => 'Master',
     'supervisor' => 'Supervisor',
+    'spv'        => 'Supervisor',
     'admin'      => 'Toolkeeper',
     'leader'     => 'Leader Mechanic',
     'user'       => 'Mechanic',
@@ -31,35 +35,35 @@ $menuGroups = [
                 'label' => 'Dashboard',
                 'slug'  => 'dashboard',
                 'url'   => site_url('dashboard'),
-                'roles' => ['master', 'supervisor', 'admin', 'leader', 'user'],
+                'roles' => ['master', 'supervisor', 'spv', 'admin', 'leader', 'user'],
                 'icon'  => '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
             ],
             [
                 'label' => 'Request Tools',
                 'slug'  => 'request_tools',
                 'url'   => site_url('request_tools'),
-                'roles' => ['master', 'supervisor', 'admin', 'leader'],
+                'roles' => ['master', 'supervisor', 'spv', 'admin', 'leader'],
                 'icon'  => '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',
             ],
             [
                 'label' => 'Stock Tools',
                 'slug'  => 'stock_tools',
                 'url'   => site_url('stock_tools'),
-                'roles' => ['master', 'supervisor', 'admin'],
+                'roles' => ['master', 'supervisor', 'spv', 'admin'],
                 'icon'  => '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
             ],
             [
                 'label' => 'BAKK Tools',
                 'slug'  => 'bakk',
                 'url'   => site_url('bakk'),
-                'roles' => ['master', 'supervisor', 'admin'],
+                'roles' => ['master', 'supervisor', 'spv', 'admin'],
                 'icon'  => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>',
             ],
             [
                 'label' => 'History',
                 'slug'  => 'history',
                 'url'   => site_url('history'),
-                'roles' => ['master', 'supervisor', 'admin', 'leader', 'user'],
+                'roles' => ['master', 'supervisor', 'spv', 'admin', 'leader', 'user'],
                 'icon'  => '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
             ],
         ],
@@ -83,7 +87,7 @@ $menuGroups = [
                 'label' => 'About',
                 'slug'  => 'about',
                 'url'   => site_url('about'),
-                'roles' => ['master', 'supervisor', 'admin', 'leader', 'user'],
+                'roles' => ['master', 'supervisor', 'spv', 'admin', 'leader', 'user'],
                 'icon'  => '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
             ],
             [
@@ -91,7 +95,7 @@ $menuGroups = [
                 'slug'     => 'help',
                 'url'      => 'https://wa.me/6287771220505',
                 'external' => true,
-                'roles'    => ['master', 'supervisor', 'admin', 'leader', 'user'],
+                'roles'    => ['master', 'supervisor', 'spv', 'admin', 'leader', 'user'],
                 'icon'     => '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
             ],
         ],

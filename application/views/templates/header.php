@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     
-    <title>Monitoring Tools | <?= isset($title) ? $title : 'Dashboard' ?></title>
+    <title>Monitoring Tools | <?= isset($title) ? html_escape($title) : 'Dashboard' ?></title>
     <link rel="icon" type="image/png" href="<?= base_url('assets/dist/img/logo-ewako1.png') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/style.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css') ?>">
