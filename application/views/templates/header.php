@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     
-    <title>Monitoring Tools | <?= isset($title) ? $title : 'Dashboard' ?></title>
+    <title>Monitoring Tools | <?= isset($title) ? html_escape($title) : 'Dashboard' ?></title>
     <link rel="icon" type="image/png" href="<?= base_url('assets/dist/img/logo-ewako1.png') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/style.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css') ?>">
@@ -13,6 +13,15 @@
     <link rel="stylesheet" href="<?= base_url('assets/plugins/select2/css/select2.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/plugins/daterangepicker/daterangepicker.css') ?>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="<?= base_url('assets/app/css/tokens.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/app/css/layout.css') ?>">
+    <?php if (!empty($page_css) && is_array($page_css)): ?>
+        <?php foreach ($page_css as $cssFile): ?>
+            <link rel="stylesheet" href="<?= base_url($cssFile) ?>">
+        <?php endforeach; ?>
+    <?php endif; ?>
     
     <style>
         .fixed-button, .buy-pro, a[href*="envato.market"] { display: none !important; }
