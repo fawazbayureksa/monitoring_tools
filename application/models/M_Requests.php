@@ -666,24 +666,28 @@ public function generate_request_number() {
             foreach($query as $q) {
                 if ($q['status'] == 'Submitted') {
                     $notifs[] = [
+                        'key'  => 'submitted-' . $q['id'],
                         'icon' => 'fas fa-paper-plane text-primary',
                         'text' => $q['request_number'] . ' Need Release',
                         'link' => site_url('dashboard')
                     ];
                 } else if ($q['status'] == 'Returned') {
                     $notifs[] = [
+                        'key'  => 'returned-' . $q['id'],
                         'icon' => 'fas fa-clipboard-check text-info',
                         'text' => $q['request_number'] . ' Need Validation',
                         'link' => site_url('dashboard')
                     ];
                 } else if ($q['status'] == 'Waiting Approval' && ($role == 'master' || $role == 'supervisor' || $role == 'spv')) {
                     $notifs[] = [
+                        'key'  => 'waiting_approval-' . $q['id'],
                         'icon' => 'fas fa-user-check text-warning',
                         'text' => $q['request_number'] . ' Need SPV Approval',
                         'link' => site_url('dashboard')
                     ];
                 } else if ($q['status'] == 'Approved' && ($role == 'master' || $role == 'admin')) {
                     $notifs[] = [
+                        'key'  => 'approved-' . $q['id'],
                         'icon' => 'fas fa-truck text-success',
                         'text' => $q['request_number'] . ' Approved - Need Shipping',
                         'link' => site_url('dashboard')
@@ -697,25 +701,45 @@ public function generate_request_number() {
                 $nrp = isset($current_user['nrp']) ? $current_user['nrp'] : '';
             }
 
-            $this->db->where('status', 'Declined');
-            $this->db->where('is_read', 0);
-            
+            $this->db->group_start();
+                $this->db->group_start();
+                    $this->db->where('status', 'Declined');
+                    $this->db->where('is_read', 0);
+                $this->db->group_end();
+                $this->db->or_where('status', 'Waiting Received');
+            $this->db->group_end();
+
             if ($role == 'user' || $role == 'user_mechanic') {
                 $this->db->where('borrower_nrp', $nrp);
             } else {
-                $this->db->where('user_id', $user_id);
+                $this->db->group_start();
+                    $this->db->where('user_id', $user_id);
+                    if ($nrp !== '') {
+                        $this->db->or_where('borrower_nrp', $nrp);
+                    }
+                $this->db->group_end();
             }
-            
+
             $this->db->order_by('id', 'DESC');
-            $this->db->limit(5);
+            $this->db->limit(10);
             $query = $this->db->get('requests')->result_array();
-            
+
             foreach($query as $q) {
-                $notifs[] = [
-                    'icon' => 'fas fa-ban text-danger',
-                    'text' => $q['request_number'] . ' Ditolak',
-                    'link' => site_url('dashboard')
-                ];
+                if ($q['status'] == 'Waiting Received') {
+                    $notifs[] = [
+                        'key'  => 'waiting_received-' . $q['id'],
+                        'icon' => 'fas fa-box-open text-primary',
+                        'text' => $q['request_number'] . ' Ready to Receive',
+                        'link' => site_url('dashboard')
+                    ];
+                } else {
+                    $notifs[] = [
+                        'key'  => 'declined-' . $q['id'],
+                        'icon' => 'fas fa-ban text-danger',
+                        'text' => $q['request_number'] . ' Ditolak',
+                        'link' => site_url('dashboard')
+                    ];
+                }
             }
         }
         

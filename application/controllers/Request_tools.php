@@ -14,6 +14,7 @@ class Request_tools extends CI_Controller {
         }
         $this->load->model('M_Tools');
         $this->load->model('M_Requests');
+        $this->load->model('M_Notifications');
         $this->load->helper(array('url', 'form'));
     }
 
@@ -92,6 +93,17 @@ class Request_tools extends CI_Controller {
         );
 
         if ($this->M_Requests->process_request($data, $items)) {
+            $reqNo = $data['request_number'];
+            $site  = $data['site_location'];
+            $this->M_Notifications->push_to_targets(
+                ['admin', 'master'],
+                [
+                    'title' => 'New Tool Request (' . $reqNo . ')',
+                    'body'  => $borrower_name . ' requested ' . count($items) . ' tool(s) for ' . $site . '. Needs release/validation.',
+                    'url'   => site_url('dashboard'),
+                    'tag'   => 'req-submitted-' . $reqNo,
+                ]
+            );
             redirect('dashboard'); 
         } else {
             echo "<script>alert('Gagal memproses peminjaman. Pastikan stok mencukupi untuk semua alat yang dipilih.'); window.history.back();</script>";
